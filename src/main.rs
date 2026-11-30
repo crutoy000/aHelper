@@ -40,10 +40,11 @@ enum Target {
     Fppt,
     Sppt,
     Spl,
+    Thrtlpolicy,
+    TurboBoost,
+    Dgpu,
     Nvboost,
     Panelod,
-    Thrpolicy,
-    Dgpu,
 }
 
 fn main() {
@@ -56,6 +57,7 @@ fn main() {
     let nv_dynamic_boost = fs::read_to_string("/sys/devices/platform/asus-nb-wmi/nv_dynamic_boost").unwrap();
     let panel_od = fs::read_to_string("/sys/devices/platform/asus-nb-wmi/panel_od").unwrap();
     let throttle_thermal_policy = fs::read_to_string("/sys/devices/platform/asus-nb-wmi/throttle_thermal_policy").unwrap();
+    let turbo_boost = fs::read_to_string("/sys/devices/system/cpu/cpufreq/boost").unwrap();
 
     match cli.command {
         Commands::Get { target } => match target {
@@ -63,9 +65,11 @@ fn main() {
             Target::Fppt => println!("{}W", ppt_fppt.trim()),
             Target::Sppt => println!("{}W", ppt_pl2_sppt.trim()),
             Target::Spl => println!("{}W", ppt_pl1_spl.trim()),
+            Target::TurboBoost => println!("{}", turbo_boost.trim()),
+            Target::Thrtlpolicy => println!("{}", throttle_thermal_policy.trim()),
             Target::Nvboost => println!("{}W", nv_dynamic_boost.trim()),
             Target::Panelod => println!("{}", panel_od.trim()),
-            Target::Thrpolicy => println!("{}", throttle_thermal_policy.trim()),
+
         },
         Commands::Set { target, value } => match target {
             Target::Fppt => {
@@ -83,6 +87,16 @@ fn main() {
                     .expect("Failed to write to file")
             }
 
+            Target::TurboBoost => {
+                fs::write("/sys/devices/system/cpu/cpufreq/boost", value.to_string())
+                    .expect("Failed to write to file")
+            }
+
+            Target::Thrtlpolicy => {
+                fs::write("/sys/devices/platform/asus-nb-wmi/throttle_thermal_policy", value.to_string())
+                    .expect("Failed to write to file")
+            }
+
             Target::Dgpu => {
                 fs::write("/sys/devices/platform/asus-nb-wmi/dgpu_disable", value.to_string())
                     .expect("Failed to write to file")
@@ -93,15 +107,12 @@ fn main() {
                     .expect("Failed to write to file")
             }
 
-            Target::Thrpolicy => {
-                fs::write("/sys/devices/platform/asus-nb-wmi/throttle_thermal_policy", value.to_string())
-                    .expect("Failed to write to file")
-            }
-
             Target::Panelod => {
                 fs::write("/sys/devices/platform/asus-nb-wmi/panel_od", value.to_string())
                     .expect("Failed to write to file")
             }
+
+
         },
         Commands::Profile { profile } => match profile {
             Profile::BestPerfomance => {
@@ -110,6 +121,8 @@ fn main() {
                 fs::write("/sys/devices/platform/asus-nb-wmi/ppt_pl1_spl", "40")
                     .expect("Failed to write to file");
                 fs::write("/sys/devices/platform/asus-nb-wmi/ppt_pl2_sppt", "40")
+                    .expect("Failed to write to file");
+                fs::write("/sys/devices/system/cpu/cpufreq/boost", "1")
                     .expect("Failed to write to file");
                 fs::write("/sys/devices/platform/asus-nb-wmi/nv_dynamic_boost", "25")
                     .expect("Failed to write to file");
@@ -125,6 +138,8 @@ fn main() {
                     .expect("Failed to write to file");
                 fs::write("/sys/devices/platform/asus-nb-wmi/ppt_pl2_sppt", "15")
                     .expect("Failed to write to file");
+                fs::write("/sys/devices/system/cpu/cpufreq/boost", "1")
+                    .expect("Failed to write to file");
                 fs::write("/sys/devices/platform/asus-nb-wmi/nv_dynamic_boost", "5")
                     .expect("Failed to write to file");
                 fs::write("/sys/devices/platform/asus-nb-wmi/throttle_thermal_policy", "0")
@@ -138,6 +153,8 @@ fn main() {
                 fs::write("/sys/devices/platform/asus-nb-wmi/ppt_pl1_spl", "5")
                     .expect("Failed to write to file");
                 fs::write("/sys/devices/platform/asus-nb-wmi/ppt_pl2_sppt", "5")
+                    .expect("Failed to write to file");
+                fs::write("/sys/devices/system/cpu/cpufreq/boost","0")
                     .expect("Failed to write to file");
                 fs::write("/sys/devices/platform/asus-nb-wmi/nv_dynamic_boost", "5")
                     .expect("Failed to write to file");
